@@ -24,6 +24,7 @@ import {
 import { SEO } from '../components/common/SEO';
 import { PublicHeader } from '../components/layout/PublicHeader';
 import { MainFooter } from '../components/layout/MainFooter';
+import { usePlansConfig } from '../hooks/usePlansConfig';
 
 const faqs: { q: string; a: string }[] = [
   {
@@ -60,6 +61,7 @@ type MockId = 'telegram' | 'web' | 'excel';
 
 export const LandingPage: React.FC = () => {
   const location = useLocation();
+  const plansConfig = usePlansConfig();
   const howItWorksRef = useRef<HTMLDivElement>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [activeMock, setActiveMock] = useState<MockId>('telegram');
@@ -253,17 +255,45 @@ export const LandingPage: React.FC = () => {
           از داده‌های پراکنده فروش و فایل‌های اکسل تا داشبورد شفاف و توصیه‌های هوش مصنوعی؛ بدون نیاز به حسابدار یا دانش فنی.
         </p>
 
-        {/* Hero Single CTA: Leads straight into the explanation tour */}
+        {/* Hero CTA */}
         <div className="flex flex-col items-center justify-center gap-3 sm:gap-4">
-          <a
-            href="#how-it-works"
-            onClick={scrollToTour}
-            className="hover:translate-y-0.5 group px-7 py-3.5 sm:px-8 sm:py-4 rounded-2xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 transition-all flex items-center justify-center gap-2.5 cursor-pointer"
-          >
-            <span>چطور انجامش می‌دهیم؟</span>
-            <ArrowDown className="w-4 h-4 transition-transform" />
-          </a>
-          <span className="text-xs text-slate-400 font-medium">مشاهده نحوه کارکرد شاپیک در ۳ گام ساده</span>
+          {plansConfig.free_pro_mode ? (
+            <>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  to="/login?mode=register"
+                  data-testid="hero-free-pro-cta"
+                  className="hover:translate-y-0.5 group px-7 py-3.5 sm:px-8 sm:py-4 rounded-2xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 transition-all flex items-center justify-center gap-2.5"
+                >
+                  <Sparkle className="w-4 h-4" />
+                  <span>شروع رایگان {plansConfig.free_pro_label_fa}</span>
+                </Link>
+                <a
+                  href="#how-it-works"
+                  onClick={scrollToTour}
+                  className="px-6 py-3.5 sm:px-7 sm:py-4 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>چطور انجامش می‌دهیم؟</span>
+                  <ArrowDown className="w-4 h-4 transition-transform" />
+                </a>
+              </div>
+              <span className="text-xs text-emerald-700 font-semibold">
+                اشتراک پرو رایگان {plansConfig.free_pro_label_fa} · بدون نیاز به کارت بانکی
+              </span>
+            </>
+          ) : (
+            <>
+              <a
+                href="#how-it-works"
+                onClick={scrollToTour}
+                className="hover:translate-y-0.5 group px-7 py-3.5 sm:px-8 sm:py-4 rounded-2xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 transition-all flex items-center justify-center gap-2.5 cursor-pointer"
+              >
+                <span>چطور انجامش می‌دهیم؟</span>
+                <ArrowDown className="w-4 h-4 transition-transform" />
+              </a>
+              <span className="text-xs text-slate-400 font-medium">مشاهده نحوه کارکرد شاپیک در ۳ گام ساده</span>
+            </>
+          )}
         </div>
       </section>
 

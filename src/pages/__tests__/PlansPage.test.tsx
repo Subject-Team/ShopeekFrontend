@@ -6,7 +6,10 @@ import { PlansPage } from '../PlansPage';
 
 vi.mock('../../services/api', () => ({
   fetchPublicPlans: vi.fn(),
+  fetchPublicPlansConfig: vi.fn(),
 }));
+
+import { resetPlansConfigCache } from '../../hooks/usePlansConfig';
 
 vi.mock('../../context/AuthContext', () => ({
   useAuth: vi.fn(),
@@ -60,8 +63,31 @@ const renderPage = () =>
 describe('[page] PlansPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resetPlansConfigCache();
     document.head.innerHTML = '';
     vi.mocked(useAuth).mockReturnValue({ isAuthenticated: false } as any);
+    vi.mocked(api.fetchPublicPlansConfig).mockResolvedValue({
+      free_pro_mode: false,
+      free_pro_months: 3,
+      free_pro_label_fa: 'تا انتهای سال',
+    });
+  });
+
+  it('shows the free-pro banner linking to /login?mode=register when enabled', async () => {
+    vi.mocked(api.fetchPublicPlans).mockResolvedValue(mockPlans as any);
+    vi.mocked(api.fetchPublicPlansConfig).mockResolvedValue({
+      free_pro_mode: true,
+      free_pro_months: 3,
+      free_pro_label_fa: 'تا انتهای سال',
+    });
+
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('plans-free-pro-banner')).toBeInTheDocument();
+    });
+    const cta = screen.getByRole('link', { name: 'شروع رایگان تا انتهای سال' });
+    expect(cta).toHaveAttribute('href', '/login?mode=register');
   });
 
   it('renders the comparison table with plans, prices, and grants', async () => {

@@ -5,12 +5,14 @@ import { SEO } from '../components/common/SEO';
 import { MinimalFooter } from '../components/layout/MinimalFooter';
 import { useAuth } from '../context/AuthContext';
 import { useLoginPage } from '../hooks/useLoginPage';
+import { usePlansConfig } from '../hooks/usePlansConfig';
 import { LoginForm } from '../components/auth/LoginForm';
 import { RegisterForm } from '../components/auth/RegisterForm';
 
 export const LoginPage: React.FC = () => {
   const { user } = useAuth();
   const form = useLoginPage();
+  const plansConfig = usePlansConfig();
   const { mode, setMode, setRegisterStep, setLoginOtpStep, resetLoginFields, errorMessage } =
     form;
 
@@ -85,6 +87,20 @@ export const LoginPage: React.FC = () => {
             </h1>
             <p className="text-xs text-slate-500">داشبورد هوشمند فروش و مشاوره اختصاصی کسب‌وکار</p>
           </div>
+
+          {plansConfig.free_pro_mode && (
+            <div
+              data-testid="free-pro-banner"
+              className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-xs text-emerald-800 space-y-1"
+            >
+              <p className="font-bold">
+                اشتراک پرو رایگان {plansConfig.free_pro_label_fa}
+              </p>
+              <p className="text-[11px] text-emerald-700 leading-relaxed">
+                با ثبت‌نام جدید، بدون نیاز به کارت بانکی به تمام امکانات طرح پرو دسترسی خواهید داشت.
+              </p>
+            </div>
+          )}
 
           {/* Mode Selector Tabs */}
           <div className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200">

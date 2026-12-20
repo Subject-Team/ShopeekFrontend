@@ -46,6 +46,11 @@ vi.mock('../services/api', () => ({
     is_subscription_active: true,
     remaining_days: 30,
   }),
+  fetchPublicPlansConfig: vi.fn().mockResolvedValue({
+    free_pro_mode: false,
+    free_pro_months: 3,
+    free_pro_label_fa: 'تا انتهای سال',
+  }),
 }));
 
 vi.mock('../services/api/credits', async () => {

@@ -48,7 +48,7 @@ export {
   verifyPhoneOtpApi,
 } from './api/settings';
 export { fetchBillingOverview } from './api/billing';
-export { fetchPublicPlans } from './api/plans';
+export { fetchPublicPlans, fetchPublicPlansConfig } from './api/plans';
 export { fetchSchedulePrefs, updateSchedulePrefs } from './api/schedule';
 export { submitFeedbackApi, fetchMyFeedbackApi } from './api/feedback';
 export {

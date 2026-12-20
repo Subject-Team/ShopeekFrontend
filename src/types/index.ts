@@ -508,6 +508,12 @@ export interface PublicPlan {
   features: PublicPlanFeature[];
 }
 
+export interface PublicPlansConfig {
+  free_pro_mode: boolean;
+  free_pro_months: number;
+  free_pro_label_fa: string;
+}
+
 // --- Smart scheduling preferences (settings) ---
 
 export interface SchedulePrefs {

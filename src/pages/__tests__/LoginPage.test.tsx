@@ -7,12 +7,15 @@ import { AuthProvider } from '../../context/AuthContext';
 import { ToastProvider } from '../../context/ToastContext';
 import * as api from '../../services/api';
 
+import { resetPlansConfigCache } from '../../hooks/usePlansConfig';
+
 vi.mock('../../services/api', () => ({
   loginApi: vi.fn(),
   fetchMeApi: vi.fn(),
   sendOtpApi: vi.fn(),
   verifyOtpApi: vi.fn(),
   registerWithPhoneApi: vi.fn(),
+  fetchPublicPlansConfig: vi.fn(),
   setWebSessionId: vi.fn(),
   getWebSessionId: vi.fn(),
 }));
@@ -21,6 +24,12 @@ describe('[page] LoginPage Comprehensive Tests', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.clearAllMocks();
+    resetPlansConfigCache();
+    (api.fetchPublicPlansConfig as any).mockResolvedValue({
+      free_pro_mode: false,
+      free_pro_months: 3,
+      free_pro_label_fa: 'تا انتهای سال',
+    });
   });
 
   const renderLogin = () => {
@@ -57,6 +66,30 @@ describe('[page] LoginPage Comprehensive Tests', () => {
     fireEvent.click(screen.getAllByText('ورود به حساب')[0]);
     expect(screen.getByText('ورود به سامانه شاپیک')).toBeInTheDocument();
     expect(screen.getByTestId('otp-phone')).toBeInTheDocument();
+  });
+
+  it('opens directly in register mode when ?mode=register is present and shows free-pro banner when enabled', async () => {
+    (api.fetchPublicPlansConfig as any).mockResolvedValue({
+      free_pro_mode: true,
+      free_pro_months: 3,
+      free_pro_label_fa: 'تا انتهای سال',
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/login?mode=register']}>
+        <AuthProvider>
+          <ToastProvider>
+            <LoginPage />
+          </ToastProvider>
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('ثبت‌نام کاربر جدید در شاپیک')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId('free-pro-banner')).toBeInTheDocument();
+    });
+    expect(screen.getByText(/تا انتهای سال/)).toBeInTheDocument();
   });
 
   it('walking the phone OTP register flow reaches details and validates password requirements dynamically', async () => {

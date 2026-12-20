@@ -6,6 +6,7 @@ import { CreditIcon } from '../components/icons';
 
 import { SEO } from '../components/common/SEO';
 import { fetchPublicPlans } from '../services/api';
+import { usePlansConfig } from '../hooks/usePlansConfig';
 import { PublicHeader } from '../components/layout/PublicHeader';
 import { MainFooter } from '../components/layout/MainFooter';
 import { featureLabel, planLabel } from '../config/plansDisplay';
@@ -264,6 +265,7 @@ const PlansStickyBar: React.FC<{ onJumpToOverview: () => void }> = ({ onJumpToOv
 );
 
 export const PlansPage: React.FC = () => {
+  const plansConfig = usePlansConfig();
   const [plans, setPlans] = useState<PublicPlan[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [isDemo, setIsDemo] = useState<boolean>(false);
@@ -330,6 +332,28 @@ export const PlansPage: React.FC = () => {
             امکانات گسترده شاپیک در طرح‌های اقتصادی و انعطاف‌پذیر ارائه می‌شود.
           </p>
         </div>
+
+        {plansConfig.free_pro_mode && (
+          <div
+            data-testid="plans-free-pro-banner"
+            className="mt-6 flex flex-col items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900 shadow-xs sm:flex-row"
+          >
+            <div className="text-center sm:text-right">
+              <p className="text-sm font-extrabold">
+                پیشنهاد ویژه: اشتراک پرو رایگان {plansConfig.free_pro_label_fa}
+              </p>
+              <p className="mt-1 text-xs text-emerald-700">
+                همین الان ثبت‌نام کنید و بدون نیاز به پرداخت یا کارت بانکی از تمام امکانات طرح پرو استفاده کنید.
+              </p>
+            </div>
+            <Link
+              to="/login?mode=register"
+              className="shrink-0 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-emerald-700"
+            >
+              شروع رایگان {plansConfig.free_pro_label_fa}
+            </Link>
+          </div>
+        )}
 
         {loading && <p className="mt-10 text-center text-slate-400">در حال دریافت طرح‌ها...</p>}
         {isDemo && !loading && (

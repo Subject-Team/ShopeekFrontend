@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -84,9 +84,12 @@ export const useLoginPage = (): LoginPageForm => {
   } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   /* ─── Core mode ─── */
-  const [mode, setMode] = useState<LoginMode>('login');
+  const initialMode: LoginMode =
+    searchParams.get('mode') === 'register' ? 'register' : 'login';
+  const [mode, setMode] = useState<LoginMode>(initialMode);
 
   /* ─── Login sub-method (3 options) ─── */
   const [loginMethod, setLoginMethod] = useState<LoginMethod>('phone-password');
