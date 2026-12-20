@@ -2,7 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, LayoutDashboard, LogIn, MessageSquare, Shield, BarChart3, BookOpen, Tags, Zap } from 'lucide-react';
 
-export const PublicHeader: React.FC = () => {
+interface PublicHeaderProps {
+  variant?: 'default' | 'landing';
+}
+
+export const PublicHeader: React.FC<PublicHeaderProps> = ({ variant = 'default' }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [scrolled, setScrolled] = useState<boolean>(false);
   const location = useLocation();
@@ -22,6 +26,104 @@ export const PublicHeader: React.FC = () => {
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  if (variant === 'landing') {
+    return (
+      <>
+        <header
+          className={`sticky top-0 z-50 w-full font-vazir dir-rtl transition-colors duration-200 ${
+            scrolled
+              ? 'bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-xs'
+              : 'bg-slate-50/90 backdrop-blur-sm border-b border-transparent'
+          }`}
+        >
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            {/* Brand Logo */}
+            <Link
+              to="/"
+              className="flex items-center gap-2 shrink-0"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                if (isLanding) window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
+              <img src="/images/logo.svg" alt="لوگو شاپیک" width={40} className="w-9 sm:w-10 h-auto" />
+              <span className="font-black text-lg text-slate-900 tracking-tight">شاپیک</span>
+            </Link>
+
+            {/* Desktop Navigation — max 3 clean links */}
+            <nav
+              aria-label="منوی اصلی"
+              className="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600"
+            >
+              <a href="#how-it-works" className="hover:text-brand-700 transition-colors">
+                چطور کار می‌کنه
+              </a>
+              <a href="#pricing" className="hover:text-brand-700 transition-colors">
+                تعرفه‌ها
+              </a>
+              <Link to="/blog" className="hover:text-brand-700 transition-colors">
+                وبلاگ
+              </Link>
+            </nav>
+
+            {/* Primary CTA + Mobile Toggle */}
+            <div className="flex items-center gap-2 shrink-0">
+              <Link
+                to="/login?mode=register"
+                className="px-3.5 sm:px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs sm:text-sm shadow-sm shadow-brand-600/20 transition-colors whitespace-nowrap"
+              >
+                ورود / شروع رایگان
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="landing-mobile-menu"
+                aria-label="منوی سایت"
+                className="md:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-200/70 transition-colors border border-slate-200 bg-white"
+              >
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile Drawer */}
+          {mobileMenuOpen && (
+            <nav
+              id="landing-mobile-menu"
+              aria-label="منوی موبایل"
+              className="md:hidden border-t border-slate-200 bg-white px-4 py-3 shadow-lg"
+            >
+              <div className="flex flex-col gap-1 text-sm font-semibold text-slate-700">
+                <a
+                  href="#how-it-works"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="px-3 py-2.5 rounded-xl hover:bg-slate-50 transition-colors"
+                >
+                  چطور کار می‌کنه
+                </a>
+                <a
+                  href="#pricing"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="px-3 py-2.5 rounded-xl hover:bg-slate-50 transition-colors"
+                >
+                  تعرفه‌ها
+                </a>
+                <Link
+                  to="/blog"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="px-3 py-2.5 rounded-xl hover:bg-slate-50 transition-colors"
+                >
+                  وبلاگ
+                </Link>
+              </div>
+            </nav>
+          )}
+        </header>
+      </>
+    );
+  }
 
   return (
     <>

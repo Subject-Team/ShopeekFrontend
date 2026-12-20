@@ -20,6 +20,7 @@ describe('[page] Public Pages', () => {
 
     const h1Elements = screen.getAllByRole('heading', { level: 1 });
     expect(h1Elements.length).toBe(1);
+    expect(h1Elements[0]).toHaveTextContent('پول تبلیغت برگشت یا سوخت؟');
     expect(screen.getAllByText(/شاپیک/i).length).toBeGreaterThan(0);
   });
 
@@ -94,16 +95,17 @@ describe('[page] Public Pages', () => {
       </MemoryRouter>
     );
 
-    const question = 'شاپیک برای چه کسب‌وکارهایی مناسب است؟';
-    const faqButton = screen.getByRole('button', { name: question });
+    const question = 'ثبت فروش چقدر وقت می‌گیره؟';
+    const summary = screen.getByText(question).closest('summary') as HTMLElement;
+    const details = summary.closest('details') as HTMLDetailsElement;
 
-    expect(faqButton).toHaveAttribute('aria-expanded', 'false');
+    expect(details.open).toBe(false);
 
-    fireEvent.click(faqButton);
-    expect(faqButton).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(summary);
+    expect(details.open).toBe(true);
 
-    fireEvent.click(faqButton);
-    expect(faqButton).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(summary);
+    expect(details.open).toBe(false);
   });
 
   it('scrolls to the features section when landing with a #features hash', async () => {
