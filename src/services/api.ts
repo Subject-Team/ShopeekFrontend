@@ -9,6 +9,7 @@ export {
   verifyOtpApi,
   registerWithPhoneApi,
   confirmPasswordResetApi,
+  setPassword,
   changePassword,
 } from './api/auth';
 export { fetchKPISummary, fetchRevenueTrend, fetchAdvancedAnalytics } from './api/analytics';

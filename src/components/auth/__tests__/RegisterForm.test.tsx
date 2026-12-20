@@ -113,8 +113,8 @@ describe('[component] RegisterForm', () => {
 
       expect(screen.getByText(/شماره ۰۹۱۲۳۴۵۶۷۸۹ تأیید شد/)).toBeInTheDocument();
       expect(screen.getByPlaceholderText('مثلاً: سارا احمدی')).toBeInTheDocument();
-      expect(screen.getByPlaceholderText('name@example.com')).toBeInTheDocument();
-      expect(screen.getAllByPlaceholderText('••••••••')).toHaveLength(2);
+      expect(screen.queryByPlaceholderText('name@example.com')).not.toBeInTheDocument();
+      expect(screen.queryByPlaceholderText('••••••••')).not.toBeInTheDocument();
       expect(screen.getByText('ایجاد حساب کاربری')).toBeInTheDocument();
       expect(screen.getByText('بازگشت به تأیید کد')).toBeInTheDocument();
     });
@@ -151,22 +151,9 @@ describe('[component] RegisterForm', () => {
     });
 
     it('marks invalid fields with error styling after submit', () => {
-      renderRegister(detailsForm({ hasSubmitted: true, isFullNameValid: false, isEmailValid: false }));
+      renderRegister(detailsForm({ hasSubmitted: true, isFullNameValid: false }));
 
       expect(screen.getByPlaceholderText('مثلاً: سارا احمدی').className).toContain('border-rose-400');
-      expect(screen.getByPlaceholderText('name@example.com').className).toContain('border-rose-400');
-    });
-
-    it('shows the mismatch error when passwords differ', () => {
-      renderRegister(
-        detailsForm({
-          password: 'StrongPass123!',
-          confirmPassword: 'Different123!',
-          isConfirmPasswordValid: false,
-        })
-      );
-
-      expect(screen.getByText('کلمه عبور و تکرار آن یکسان نیستند.')).toBeInTheDocument();
     });
 
     it('shows the privacy acceptance error after submit', () => {
@@ -185,40 +172,12 @@ describe('[component] RegisterForm', () => {
       expect(form.setAcceptedPrivacy).toHaveBeenCalledWith(true);
     });
 
-    it('renders the password strength meter', () => {
-      renderRegister(detailsForm({ password: 'StrongPass123!', confirmPassword: 'StrongPass123!' }));
-
-      expect(screen.getByText('میزان امنیت کلمه عبور:')).toBeInTheDocument();
-      expect(screen.getByText('حداقل ۸ کاراکتر')).toBeInTheDocument();
-    });
-
-    it('forwards changes on the details fields to their setters', () => {
+    it('forwards changes on the full name field to its setter', () => {
       const form = detailsForm();
       renderRegister(form);
 
       fireEvent.change(screen.getByPlaceholderText('مثلاً: سارا احمدی'), { target: { value: 'سارا احمدی' } });
       expect(form.setFullName).toHaveBeenCalledWith('سارا احمدی');
-
-      fireEvent.change(screen.getByPlaceholderText('name@example.com'), { target: { value: 'sara@shopeek.ir' } });
-      expect(form.setEmail).toHaveBeenCalledWith('sara@shopeek.ir');
-
-      const [passwordInput, confirmInput] = screen.getAllByPlaceholderText('••••••••');
-      fireEvent.change(passwordInput, { target: { value: 'StrongPass123!' } });
-      expect(form.setPassword).toHaveBeenCalledWith('StrongPass123!');
-
-      fireEvent.change(confirmInput, { target: { value: 'StrongPass123!' } });
-      expect(form.setConfirmPassword).toHaveBeenCalledWith('StrongPass123!');
-    });
-
-    it('toggles password visibility on both password fields', () => {
-      const form = detailsForm();
-      renderRegister(form);
-
-      fireEvent.click(screen.getByLabelText('نمایش کلمه عبور'));
-      expect(form.setShowPassword).toHaveBeenCalledWith(true);
-
-      fireEvent.click(screen.getByLabelText('نمایش تکرار کلمه عبور'));
-      expect(form.setShowConfirmPassword).toHaveBeenCalledWith(true);
     });
   });
 });

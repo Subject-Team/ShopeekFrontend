@@ -9,6 +9,9 @@ import { ChangePhoneModal } from './ChangePhoneModal';
 const cardClass =
   'glass-card p-4 sm:p-6 rounded-2xl sm:rounded-3xl shadow-xs bg-gradient-to-br from-indigo-50/70 via-white to-blue-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60';
 
+const isPlaceholderEmail = (value?: string | null): boolean =>
+  Boolean(value && value.trim().toLowerCase().endsWith('@users.shopeek.ir'));
+
 interface UserProfileCardProps {
   profile: User;
   readOnly: boolean;
@@ -21,19 +24,22 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({
   onProfileUpdated,
 }) => {
   const { showToast } = useToast();
+  const hasRealEmail = !isPlaceholderEmail(profile.email);
+  const initialEmail = hasRealEmail ? profile.email || '' : '';
+
   const [fullName, setFullName] = useState<string>(profile.full_name || '');
-  const [email, setEmail] = useState<string>(profile.email || '');
+  const [email, setEmail] = useState<string>(initialEmail);
   const [saving, setSaving] = useState<boolean>(false);
   const [isPhoneModalOpen, setIsPhoneModalOpen] = useState<boolean>(false);
 
   useEffect(() => {
     setFullName(profile.full_name || '');
-    setEmail(profile.email || '');
+    setEmail(isPlaceholderEmail(profile.email) ? '' : profile.email || '');
   }, [profile.full_name, profile.email]);
 
   const isDirty =
     fullName.trim() !== (profile.full_name || '').trim() ||
-    email.trim().toLowerCase() !== (profile.email || '').trim().toLowerCase();
+    email.trim().toLowerCase() !== initialEmail.trim().toLowerCase();
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,7 +53,7 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({
       return;
     }
 
-    if (!trimmedEmail || !trimmedEmail.includes('@')) {
+    if (trimmedEmail && !trimmedEmail.includes('@')) {
       showToast('لطفاً یک آدرس ایمیل معتبر وارد کنید.', 'error');
       return;
     }
@@ -56,7 +62,7 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({
     try {
       const updatedUser = await updateUserProfile({
         full_name: trimmedName,
-        email: trimmedEmail,
+        ...(trimmedEmail ? { email: trimmedEmail } : {}),
       });
       showToast('اطلاعات کاربری با موفقیت به‌روزرسانی شد.', 'success');
       onProfileUpdated(updatedUser);
@@ -79,8 +85,8 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({
             <h2 className="font-extrabold text-slate-900 dark:text-white text-base sm:text-lg truncate">
               {profile.full_name || 'کاربر'}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate" dir="ltr">
-              {profile.email || ''}
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate" dir={hasRealEmail ? 'ltr' : 'rtl'}>
+              {hasRealEmail ? profile.email : 'ایمیل ثبت نشده'}
             </p>
           </div>
         </div>
@@ -120,7 +126,7 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({
               <label htmlFor="profile-email" className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
                 آدرس ایمیل
               </label>
-              {profile.email_verified && (
+              {hasRealEmail && profile.email_verified && (
                 <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3" />
                   <span>تأیید شده</span>

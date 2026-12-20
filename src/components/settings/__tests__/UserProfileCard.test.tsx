@@ -188,4 +188,34 @@ describe('[component] UserProfileCard & ChangePhoneModal', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
   });
+
+  it('hides synthetic placeholder email and verified badge until a real email is added', async () => {
+    (api.updateUserProfile as any).mockResolvedValue({
+      ...mockUser,
+      full_name: 'نام جدید',
+      email: '00000000-0000-0000-0000-000000000000@users.shopeek.ir',
+    });
+
+    renderCard({
+      ...mockUser,
+      email: '00000000-0000-0000-0000-000000000000@users.shopeek.ir',
+      email_verified: true,
+    });
+
+    expect(screen.getByText('ایمیل ثبت نشده')).toBeInTheDocument();
+    expect(screen.getByLabelText('آدرس ایمیل')).toHaveValue('');
+    // Only phone should display the verified badge.
+    expect(screen.getAllByText('تأیید شده')).toHaveLength(1);
+
+    fireEvent.change(screen.getByLabelText('نام و نام خانوادگی'), {
+      target: { value: 'نام جدید' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'ذخیره تغییرات مشخصات' }));
+
+    await waitFor(() => {
+      expect(api.updateUserProfile).toHaveBeenCalledWith({
+        full_name: 'نام جدید',
+      });
+    });
+  });
 });

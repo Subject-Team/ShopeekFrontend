@@ -7,12 +7,17 @@ import * as api from '../../../services/api';
 
 vi.mock('../../../services/api', () => ({
   changePassword: vi.fn(),
+  setPassword: vi.fn(),
 }));
 
-const renderForm = (readOnly = false) => {
+const renderForm = (readOnly = false, hasPassword = true, onPasswordSet = vi.fn()) => {
   return render(
     <ToastProvider>
-      <PasswordForm readOnly={readOnly} />
+      <PasswordForm
+        readOnly={readOnly}
+        hasPassword={hasPassword}
+        onPasswordSet={onPasswordSet}
+      />
     </ToastProvider>
   );
 };
@@ -142,6 +147,29 @@ describe('[component] PasswordForm', () => {
 
     await waitFor(() => {
       expect(screen.getByText('خطا در تغییر کلمه عبور')).toBeInTheDocument();
+    });
+  });
+
+  it('renders set-password mode without current password when hasPassword is false', async () => {
+    (api.setPassword as any).mockResolvedValue({ message: 'کلمه عبور شما با موفقیت تنظیم شد.' });
+    const onPasswordSet = vi.fn();
+
+    const { container } = renderForm(false, false, onPasswordSet);
+    expect(screen.getByRole('heading', { name: 'تنظیم کلمه عبور' })).toBeInTheDocument();
+    expect(screen.queryByText('کلمه عبور فعلی')).not.toBeInTheDocument();
+
+    const inputs = getInputs(container);
+    expect(inputs).toHaveLength(2);
+    fireEvent.change(inputs[0], { target: { value: 'NewPass123!' } });
+    fireEvent.change(inputs[1], { target: { value: 'NewPass123!' } });
+    fireEvent.click(screen.getByRole('button', { name: 'تنظیم کلمه عبور' }));
+
+    await waitFor(() => {
+      expect(api.setPassword).toHaveBeenCalledWith({
+        new_password: 'NewPass123!',
+        confirm_new_password: 'NewPass123!',
+      });
+      expect(onPasswordSet).toHaveBeenCalledTimes(1);
     });
   });
 });

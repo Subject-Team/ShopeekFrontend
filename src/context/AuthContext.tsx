@@ -21,7 +21,7 @@ interface AuthContextType {
   verifyOtp: (phone: string, code: string, turnstileToken?: string) => Promise<OtpVerifyResponse>;
   loginWithPhone: (phone: string, password: string, turnstileToken?: string) => Promise<void>;
   registerWithPhone: (
-    payload: { phone: string; code: string; email: string; password: string; full_name: string },
+    payload: { phone: string; code: string; full_name: string },
     turnstileToken?: string
   ) => Promise<void>;
   switchAccount: (userId: string) => void;
@@ -350,7 +350,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const registerWithPhone = async (
-    payload: { phone: string; code: string; email: string; password: string; full_name: string },
+    payload: { phone: string; code: string; full_name: string },
     turnstileToken?: string
   ) => {
     setIsLoading(true);

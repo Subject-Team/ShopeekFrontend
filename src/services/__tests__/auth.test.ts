@@ -166,8 +166,6 @@ describe('[service] auth API', () => {
     const res = await registerWithPhoneApi({
       phone: '09123456789',
       code: '12345',
-      email: 'new@b.ir',
-      password: 'pw',
       full_name: 'کاربر جدید',
     });
     expect(res.access_token).toBe('tok-2');
@@ -180,8 +178,6 @@ describe('[service] auth API', () => {
       registerWithPhoneApi({
         phone: '09123456789',
         code: '12345',
-        email: 'new@b.ir',
-        password: 'pw',
         full_name: 'کاربر جدید',
       })
     ).rejects.toThrow('شماره تلفن تکراری است');
@@ -193,8 +189,6 @@ describe('[service] auth API', () => {
       registerWithPhoneApi({
         phone: '09123456789',
         code: '12345',
-        email: 'new@b.ir',
-        password: 'pw',
         full_name: 'کاربر جدید',
       })
     ).rejects.toThrow('خطا در ایجاد حساب کاربری');

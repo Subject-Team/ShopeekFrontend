@@ -1,11 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, User, AlertCircle, CheckSquare, Square, ChevronLeft } from 'lucide-react';
+import { User, AlertCircle, CheckSquare, Square, ChevronLeft } from 'lucide-react';
 import type { LoginPageForm } from '../../hooks/useLoginPage';
 import { PhoneInput } from './PhoneInput';
 import { OtpCodeInput } from './OtpCodeInput';
-import { PasswordInput } from './PasswordInput';
-import { PasswordStrengthMeter } from '../common/PasswordStrengthMeter';
 import { TurnstileWidget } from './TurnstileWidget';
 import { SubmitButton } from './SubmitButton';
 import { toPersianDigits } from "../../utils/persian";
@@ -22,18 +20,8 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ form }) => {
     setPhone,
     otpCode,
     setOtpCode,
-    email,
-    setEmail,
     fullName,
     setFullName,
-    password,
-    setPassword,
-    confirmPassword,
-    setConfirmPassword,
-    showPassword,
-    setShowPassword,
-    showConfirmPassword,
-    setShowConfirmPassword,
     acceptedPrivacy,
     setAcceptedPrivacy,
     setTurnstileToken,
@@ -43,12 +31,8 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ form }) => {
     hasSubmitted,
     otpCooldown,
     setOtpResendTriggered,
-    passwordAnalysis,
     isPhoneValid,
     isFullNameValid,
-    isEmailValid,
-    isPasswordValid,
-    isConfirmPasswordValid,
     setMode,
     resetLoginFields,
     handleRegisterOtpSend,
@@ -172,18 +156,6 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ form }) => {
           {/* Step C: Account Details */}
           {registerStep === 'details' && (
             <form onSubmit={handleRegisterDetails} noValidate className="space-y-4">
-              {/* Password managers treat the verified phone as the username. */}
-              <input
-                type="tel"
-                id="auth-username"
-                name="username"
-                autoComplete="username"
-                value={phone}
-                readOnly
-                tabIndex={-1}
-                aria-hidden="true"
-                className="sr-only"
-              />
               {isPreviousAccountDeleted && (
                 <div
                   data-testid="deleted-account-warning"
@@ -249,80 +221,6 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ form }) => {
                   />
                 </div>
               </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="auth-email" className="text-xs font-semibold text-slate-700 block">
-                  نشانی ایمیل
-                </label>
-                <div className="relative">
-                  <Mail
-                    className={`w-4 h-4 absolute right-3.5 top-3.5 transition-colors ${
-                      hasSubmitted && !isEmailValid ? 'text-rose-400' : 'text-slate-400'
-                    }`}
-                  />
-                  <input
-                    id="auth-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="name@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className={`w-full pr-10 pl-4 py-2.5 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none transition-all dir-ltr text-right ${
-                      hasSubmitted && !isEmailValid
-                        ? 'border border-rose-400 focus:border-rose-500 bg-rose-50/20 ring-1 ring-rose-400/50'
-                        : 'bg-slate-50 border border-slate-200 focus:border-brand-500'
-                    }`}
-                  />
-                </div>
-              </div>
-
-              <PasswordInput
-                id="auth-password"
-                name="password"
-                label="کلمه عبور"
-                value={password}
-                onChange={setPassword}
-                showPassword={showPassword}
-                onToggleShow={() => setShowPassword(!showPassword)}
-                autoComplete="new-password"
-                hasError={hasSubmitted && !isPasswordValid}
-                toggleAriaLabel={showPassword ? 'مخفی‌سازی کلمه عبور' : 'نمایش کلمه عبور'}
-              >
-                <PasswordStrengthMeter analysis={passwordAnalysis} hasSubmitted={hasSubmitted} />
-              </PasswordInput>
-
-              <PasswordInput
-                id="auth-confirm-password"
-                name="confirm-password"
-                label="تکرار کلمه عبور"
-                value={confirmPassword}
-                onChange={setConfirmPassword}
-                showPassword={showConfirmPassword}
-                onToggleShow={() => setShowConfirmPassword(!showConfirmPassword)}
-                autoComplete="new-password"
-                hasError={hasSubmitted && !isConfirmPasswordValid}
-                toggleAriaLabel={
-                  showConfirmPassword ? 'مخفی‌سازی تکرار کلمه عبور' : 'نمایش تکرار کلمه عبور'
-                }
-                borderClass={
-                  hasSubmitted && !isConfirmPasswordValid
-                    ? 'border border-rose-400 focus:border-rose-500 bg-rose-50/20 ring-1 ring-rose-400/50'
-                    : confirmPassword && password !== confirmPassword
-                    ? 'border border-rose-300 focus:border-rose-500 bg-rose-50/20'
-                    : confirmPassword && password === confirmPassword
-                    ? 'border border-emerald-300 focus:border-emerald-500 bg-emerald-50/20'
-                    : 'bg-slate-50 border border-slate-200 focus:border-brand-500'
-                }
-              >
-                {((confirmPassword && password !== confirmPassword) ||
-                  (hasSubmitted && !isConfirmPasswordValid)) && (
-                  <p className="text-[11px] text-rose-600 font-semibold flex items-center gap-1 mt-1">
-                    <AlertCircle className="w-3 h-3 shrink-0" />
-                    <span>کلمه عبور و تکرار آن یکسان نیستند.</span>
-                  </p>
-                )}
-              </PasswordInput>
 
               {/* Privacy Checkbox */}
               <div className="pt-1">

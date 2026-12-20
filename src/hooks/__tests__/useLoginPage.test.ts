@@ -396,7 +396,7 @@ describe('[component] useLoginPage', () => {
     });
 
     expect(result.current.mode).toBe('login');
-    expect(result.current.loginMethod).toBe('phone-password');
+    expect(result.current.loginMethod).toBe('phone-otp');
   });
 
   it('handleRegisterOtpSend advances to verify step', async () => {
@@ -503,129 +503,11 @@ describe('[component] useLoginPage', () => {
     expect(screen.getByText('لطفاً نام و نام خانوادگی خود را وارد کنید.')).toBeInTheDocument();
   });
 
-  it('handleRegisterDetails warns when email is missing', async () => {
-    const { result } = await renderHook();
-
-    act(() => result.current.setFullName('کاربر'));
-    await act(async () => {
-      await result.current.handleRegisterDetails({ preventDefault } as any);
-    });
-
-    expect(screen.getByText('لطفاً نشانی ایمیل خود را وارد نمایید.')).toBeInTheDocument();
-  });
-
-  it('handleRegisterDetails warns on invalid email', async () => {
-    const { result } = await renderHook();
-
-    act(() => {
-      result.current.setFullName('کاربر');
-      result.current.setEmail('not-an-email');
-    });
-    await act(async () => {
-      await result.current.handleRegisterDetails({ preventDefault } as any);
-    });
-
-    expect(screen.getByText('لطفاً یک نشانی ایمیل معتبر وارد نمایید.')).toBeInTheDocument();
-  });
-
-  it('handleRegisterDetails warns when password is missing', async () => {
-    const { result } = await renderHook();
-
-    act(() => {
-      result.current.setFullName('کاربر');
-      result.current.setEmail('user@example.com');
-    });
-    await act(async () => {
-      await result.current.handleRegisterDetails({ preventDefault } as any);
-    });
-
-    expect(screen.getByText('لطفاً کلمه عبور خود را وارد نمایید.')).toBeInTheDocument();
-  });
-
-  it('handleRegisterDetails warns on short password', async () => {
-    const { result } = await renderHook();
-
-    act(() => {
-      result.current.setFullName('کاربر');
-      result.current.setEmail('user@example.com');
-      result.current.setPassword('Short1!');
-    });
-    await act(async () => {
-      await result.current.handleRegisterDetails({ preventDefault } as any);
-    });
-
-    expect(screen.getByText('کلمه عبور باید حداقل ۸ کاراکتر باشد.')).toBeInTheDocument();
-  });
-
-  it('handleRegisterDetails warns when password lacks upper/lower case', async () => {
-    const { result } = await renderHook();
-
-    act(() => {
-      result.current.setFullName('کاربر');
-      result.current.setEmail('user@example.com');
-      result.current.setPassword('alllowercase1!');
-    });
-    await act(async () => {
-      await result.current.handleRegisterDetails({ preventDefault } as any);
-    });
-
-    expect(screen.getByText('کلمه عبور باید شامل حروف بزرگ و کوچک انگلیسی باشد.')).toBeInTheDocument();
-  });
-
-  it('handleRegisterDetails warns when password lacks a symbol', async () => {
-    const { result } = await renderHook();
-
-    act(() => {
-      result.current.setFullName('کاربر');
-      result.current.setEmail('user@example.com');
-      result.current.setPassword('NoSymbol123');
-    });
-    await act(async () => {
-      await result.current.handleRegisterDetails({ preventDefault } as any);
-    });
-
-    expect(screen.getByText('کلمه عبور باید حداقل شامل یک علامت یا نماد خاص (!@#...) باشد.')).toBeInTheDocument();
-  });
-
-  it('handleRegisterDetails warns when confirm password is missing', async () => {
-    const { result } = await renderHook();
-
-    act(() => {
-      result.current.setFullName('کاربر');
-      result.current.setEmail('user@example.com');
-      result.current.setPassword('StrongPass123!');
-    });
-    await act(async () => {
-      await result.current.handleRegisterDetails({ preventDefault } as any);
-    });
-
-    expect(screen.getByText('لطفاً تکرار کلمه عبور را وارد کنید.')).toBeInTheDocument();
-  });
-
-  it('handleRegisterDetails warns when passwords do not match', async () => {
-    const { result } = await renderHook();
-
-    act(() => {
-      result.current.setFullName('کاربر');
-      result.current.setEmail('user@example.com');
-      result.current.setPassword('StrongPass123!');
-      result.current.setConfirmPassword('Different123!');
-    });
-    await act(async () => {
-      await result.current.handleRegisterDetails({ preventDefault } as any);
-    });
-
-    expect(screen.getByText('کلمه عبور و تکرار آن یکسان نیستند.')).toBeInTheDocument();
-  });
-
   it('handleRegisterDetails warns when privacy is not accepted', async () => {
     const { result } = await renderHook();
 
     act(() => {
       result.current.setFullName('کاربر');
-      result.current.setEmail('user@example.com');
-      result.current.setPassword('StrongPass123!');
-      result.current.setConfirmPassword('StrongPass123!');
     });
     await act(async () => {
       await result.current.handleRegisterDetails({ preventDefault } as any);
@@ -639,7 +521,7 @@ describe('[component] useLoginPage', () => {
       access_token: 'access-1',
       refresh_token: 'refresh-1',
       web_session_id: 'ses-1',
-      user: { id: 'u-1', email: 'user@example.com', full_name: 'کاربر', role: 'User' },
+      user: { id: 'u-1', email: 'u-1@users.shopeek.ir', full_name: 'کاربر', role: 'User', has_password: false },
     });
     const { result } = await renderHook();
 
@@ -647,9 +529,6 @@ describe('[component] useLoginPage', () => {
       result.current.setPhone('09123456789');
       result.current.setOtpCode('123456');
       result.current.setFullName('کاربر');
-      result.current.setEmail('user@example.com');
-      result.current.setPassword('StrongPass123!');
-      result.current.setConfirmPassword('StrongPass123!');
       result.current.setAcceptedPrivacy(true);
     });
     await act(async () => {
@@ -660,9 +539,7 @@ describe('[component] useLoginPage', () => {
       expect.objectContaining({
         phone: '09123456789',
         code: '123456',
-        email: 'user@example.com',
         full_name: 'کاربر',
-        password: 'StrongPass123!',
       })
     );
     expect(screen.getByText('حساب کاربری شما با موفقیت ایجاد شد.')).toBeInTheDocument();
@@ -676,9 +553,6 @@ describe('[component] useLoginPage', () => {
       result.current.setPhone('09123456789');
       result.current.setOtpCode('123456');
       result.current.setFullName('کاربر');
-      result.current.setEmail('user@example.com');
-      result.current.setPassword('StrongPass123!');
-      result.current.setConfirmPassword('StrongPass123!');
       result.current.setAcceptedPrivacy(true);
     });
     await act(async () => {

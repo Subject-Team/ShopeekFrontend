@@ -1,5 +1,6 @@
 import type {
   AuthTokenResponse,
+  SetPasswordPayload,
   ChangePasswordPayload,
   ChangePasswordResponse,
   LoginPayload,
@@ -110,6 +111,21 @@ export const confirmPasswordResetApi = async (
       detail: 'خطا در بازیابی کلمه عبور',
     }));
     throw new Error(err.detail || 'خطا در بازیابی کلمه عبور');
+  }
+  return res.json();
+};
+
+export const setPassword = async (
+  payload: SetPasswordPayload
+): Promise<ChangePasswordResponse> => {
+  const res = await authFetch(`${API_BASE}/auth/set-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'خطا در تنظیم کلمه عبور' }));
+    throw new Error(err.detail || 'خطا در تنظیم کلمه عبور');
   }
   return res.json();
 };

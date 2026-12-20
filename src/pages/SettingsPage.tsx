@@ -263,7 +263,13 @@ export const SettingsPage: React.FC = () => {
 
       {activeTab === 'security' && (
         <>
-          <PasswordForm readOnly={readOnly} />
+          <PasswordForm
+            readOnly={readOnly}
+            hasPassword={user?.has_password}
+            onPasswordSet={() => {
+              if (user) updateUser({ ...user, has_password: true });
+            }}
+          />
           <WebSessionsCard
             webSessions={webSessions}
             loading={loading}

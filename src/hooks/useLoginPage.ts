@@ -91,8 +91,8 @@ export const useLoginPage = (): LoginPageForm => {
     searchParams.get('mode') === 'register' ? 'register' : 'login';
   const [mode, setMode] = useState<LoginMode>(initialMode);
 
-  /* ─── Login sub-method (3 options) ─── */
-  const [loginMethod, setLoginMethod] = useState<LoginMethod>('phone-password');
+  /* ─── Login sub-method ─── */
+  const [loginMethod, setLoginMethod] = useState<LoginMethod>('phone-otp');
 
   /* ─── Register sub-step: 'phone' | 'verify' | 'details' OTP wizard ─── */
   const [registerStep, setRegisterStep] = useState<RegisterStep>('phone');
@@ -342,7 +342,7 @@ export const useLoginPage = (): LoginPageForm => {
       if (res.registered) {
         setMode('login');
         setPhone(cleanPhone);
-        setLoginMethod('phone-password');
+        setLoginMethod('phone-otp');
         showToast('این شماره قبلاً ثبت‌نام شده است. لطفاً وارد شوید.', 'info');
         return;
       }
@@ -410,38 +410,6 @@ export const useLoginPage = (): LoginPageForm => {
       showToast('لطفاً نام و نام خانوادگی خود را وارد کنید.', 'warning');
       return;
     }
-    if (!email.trim()) {
-      showToast('لطفاً نشانی ایمیل خود را وارد نمایید.', 'warning');
-      return;
-    }
-    if (!isEmailValid) {
-      showToast('لطفاً یک نشانی ایمیل معتبر وارد نمایید.', 'warning');
-      return;
-    }
-    if (!password) {
-      showToast('لطفاً کلمه عبور خود را وارد نمایید.', 'warning');
-      return;
-    }
-    if (!passwordAnalysis.hasMinLength) {
-      showToast('کلمه عبور باید حداقل ۸ کاراکتر باشد.', 'warning');
-      return;
-    }
-    if (!passwordAnalysis.hasLower || !passwordAnalysis.hasUpper) {
-      showToast('کلمه عبور باید شامل حروف بزرگ و کوچک انگلیسی باشد.', 'warning');
-      return;
-    }
-    if (!passwordAnalysis.hasSymbol) {
-      showToast('کلمه عبور باید حداقل شامل یک علامت یا نماد خاص (!@#...) باشد.', 'warning');
-      return;
-    }
-    if (!confirmPassword) {
-      showToast('لطفاً تکرار کلمه عبور را وارد کنید.', 'warning');
-      return;
-    }
-    if (password !== confirmPassword) {
-      showToast('کلمه عبور و تکرار آن یکسان نیستند.', 'warning');
-      return;
-    }
     if (!acceptedPrivacy) {
       showToast('لطفاً جهت ایجاد حساب، قوانین و مقررات و سیاست حفظ حریم خصوصی را بپذیرید.', 'warning');
       return;
@@ -452,8 +420,6 @@ export const useLoginPage = (): LoginPageForm => {
       await registerWithPhone({
         phone: cleanPhone,
         code: otpCode,
-        email: email.trim(),
-        password,
         full_name: fullName.trim(),
       });
       showToast('حساب کاربری شما با موفقیت ایجاد شد.', 'success');

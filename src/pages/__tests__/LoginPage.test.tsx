@@ -47,6 +47,9 @@ describe('[page] LoginPage Comprehensive Tests', () => {
   it('renders login form and toggles password visibility', () => {
     renderLogin();
 
+    // OTP login is default; switch to password login to test password toggle.
+    fireEvent.click(screen.getByTestId('login-method-phone-password'));
+
     const passwordInput = screen.getByPlaceholderText('••••••••') as HTMLInputElement;
     expect(passwordInput.type).toBe('password');
 
@@ -92,7 +95,7 @@ describe('[page] LoginPage Comprehensive Tests', () => {
     expect(screen.getByText(/تا انتهای سال/)).toBeInTheDocument();
   });
 
-  it('walking the phone OTP register flow reaches details and validates password requirements dynamically', async () => {
+  it('walking the phone OTP register flow reaches streamlined details step without email or password', async () => {
     (api.sendOtpApi as any).mockResolvedValue({ sent: true, message_id: 1, registered: false });
     (api.verifyOtpApi as any).mockResolvedValue({
       phone: '09123456789',
@@ -119,18 +122,9 @@ describe('[page] LoginPage Comprehensive Tests', () => {
       expect(screen.getByPlaceholderText('مثلاً: سارا احمدی')).toBeInTheDocument();
     });
 
-    const passwordInputs = screen.getAllByPlaceholderText('••••••••');
-    const passwordInput = passwordInputs[0];
-    const confirmInput = passwordInputs[1];
-
-    fireEvent.change(passwordInput, { target: { value: 'StrongPass123!' } });
-    fireEvent.change(confirmInput, { target: { value: 'StrongPass123!' } });
-
-    // Strength meter should show good/strong
-    expect(screen.getByText('حداقل ۸ کاراکتر')).toBeInTheDocument();
-    expect(screen.getByText('حروف بزرگ و کوچک')).toBeInTheDocument();
-    expect(screen.getByText('علامت یا نماد خاص')).toBeInTheDocument();
-    expect(screen.getByText('تطابق تکرار رمز')).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText('name@example.com')).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText('••••••••')).not.toBeInTheDocument();
+    expect(screen.getByRole('checkbox')).toBeInTheDocument();
   });
 
   it('displays active session banner without auto-redirecting an already-authenticated user', async () => {
@@ -197,7 +191,8 @@ describe('[page] LoginPage Comprehensive Tests', () => {
       </MemoryRouter>
     );
 
-    // Enter matching phone number
+    // Switch to phone-password tab and enter matching phone number
+    fireEvent.click(screen.getByTestId('login-method-phone-password'));
     const phoneInput = screen.getByTestId('otp-phone');
     fireEvent.change(phoneInput, { target: { value: '09123456789' } });
 
@@ -242,7 +237,8 @@ describe('[page] LoginPage Comprehensive Tests', () => {
 
     renderLogin();
 
-    // Login mode attributes — phone+password form is default
+    // Switch to phone-password login tab to verify autofill attributes
+    fireEvent.click(screen.getByTestId('login-method-phone-password'));
     const loginPassword = screen.getByPlaceholderText('••••••••');
 
     expect(loginPassword).toHaveAttribute('autocomplete', 'current-password');
@@ -265,42 +261,11 @@ describe('[page] LoginPage Comprehensive Tests', () => {
     });
 
     const registerName = screen.getByPlaceholderText('مثلاً: سارا احمدی');
-    const registerEmail = screen.getByPlaceholderText('name@example.com');
-    const passwordInputs = screen.getAllByPlaceholderText('••••••••');
-    const registerPassword = passwordInputs[0];
-    const registerConfirmPassword = passwordInputs[1];
-
     expect(registerName).toHaveAttribute('autocomplete', 'name');
     expect(registerName).toHaveAttribute('name', 'name');
     expect(registerName).toHaveAttribute('id', 'auth-fullname');
-
-    const registerUsername = document.getElementById('auth-username');
-    expect(registerUsername).toHaveAttribute('autocomplete', 'username');
-    expect(registerUsername).toHaveAttribute('name', 'username');
-
-    expect(registerEmail).toHaveAttribute('autocomplete', 'email');
-    expect(registerEmail).toHaveAttribute('name', 'email');
-    expect(registerEmail).toHaveAttribute('id', 'auth-email');
-
-    // Password suggestion trigger: autoComplete="new-password" on both fields
-    expect(registerPassword).toHaveAttribute('autocomplete', 'new-password');
-    expect(registerPassword).toHaveAttribute('name', 'password');
-    expect(registerPassword).toHaveAttribute('id', 'auth-password');
-
-    expect(registerConfirmPassword).toHaveAttribute('autocomplete', 'new-password');
-    expect(registerConfirmPassword).toHaveAttribute('name', 'confirm-password');
-    expect(registerConfirmPassword).toHaveAttribute('id', 'auth-confirm-password');
-
-    // Simulate Google Chrome filling suggested strong password into both inputs
-    const suggestedPassword = 'sT9!vK#82_mZ@51$';
-    fireEvent.change(registerPassword, { target: { value: suggestedPassword } });
-    fireEvent.change(registerConfirmPassword, { target: { value: suggestedPassword } });
-
-    // Both values must match and show highest security level
-    expect(registerPassword).toHaveValue(suggestedPassword);
-    expect(registerConfirmPassword).toHaveValue(suggestedPassword);
-    expect(screen.getByText('بسیار قوی')).toBeInTheDocument();
-    expect(screen.getByText('تطابق تکرار رمز')).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText('name@example.com')).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText('••••••••')).not.toBeInTheDocument();
   });
 
   it('switches to phone OTP login when the phone-otp method is selected', () => {
@@ -476,11 +441,6 @@ describe('[page] LoginPage Comprehensive Tests', () => {
     });
 
     fireEvent.change(screen.getByPlaceholderText('مثلاً: سارا احمدی'), { target: { value: 'کاربر موبایل' } });
-    fireEvent.change(screen.getByPlaceholderText('name@example.com'), { target: { value: 'otp@shopeek.ir' } });
-
-    const passwordInputs = screen.getAllByPlaceholderText('••••••••');
-    fireEvent.change(passwordInputs[0], { target: { value: 'StrongPass123!' } });
-    fireEvent.change(passwordInputs[1], { target: { value: 'StrongPass123!' } });
 
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByText('ایجاد حساب کاربری'));
@@ -490,7 +450,6 @@ describe('[page] LoginPage Comprehensive Tests', () => {
         expect.objectContaining({
           phone: '09123456789',
           code: '123456',
-          email: 'otp@shopeek.ir',
           full_name: 'کاربر موبایل',
         })
       );

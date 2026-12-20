@@ -13,6 +13,7 @@ export interface User {
   subscription_status?: string;
   email_verified?: boolean;
   phone_verified?: boolean;
+  has_password?: boolean;
   is_read_only?: boolean;
   restriction_reasons?: string[];
 }
@@ -102,8 +103,6 @@ export interface DeleteAccountResponse {
 export interface RegisterWithPhonePayload {
   phone: string;
   code: string;
-  email: string;
-  password: string;
   full_name: string;
   turnstile_token?: string;
   device_id?: string;
@@ -285,6 +284,11 @@ export interface SettingsData {
   web_sessions: WebSession[];
   telegram_sessions: TelegramSession[];
   business_profile?: BusinessProfile | null;
+}
+
+export interface SetPasswordPayload {
+  new_password: string;
+  confirm_new_password: string;
 }
 
 export interface ChangePasswordPayload {

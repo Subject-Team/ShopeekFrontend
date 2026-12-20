@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, KeyRound, Loader2, Lock, ShieldCheck } from 'lucide-react';
-import { changePassword } from '../../services/api';
+import { changePassword, setPassword } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
-import type { ChangePasswordPayload } from '../../types';
+import type { ChangePasswordPayload, SetPasswordPayload } from '../../types';
 import { analyzePassword } from '../../utils/passwordStrength';
 import { PasswordStrengthMeter } from '../common/PasswordStrengthMeter';
 
@@ -11,10 +11,18 @@ const cardClass =
 
 interface PasswordFormProps {
   readOnly: boolean;
+  hasPassword?: boolean;
+  onPasswordSet?: () => void;
 }
 
-export const PasswordForm: React.FC<PasswordFormProps> = ({ readOnly }) => {
+export const PasswordForm: React.FC<PasswordFormProps> = ({
+  readOnly,
+  hasPassword = true,
+  onPasswordSet,
+}) => {
   const { showToast } = useToast();
+  const needsInitialPassword = hasPassword === false;
+
   const [currentPassword, setCurrentPassword] = useState<string>('');
   const [newPassword, setNewPassword] = useState<string>('');
   const [confirmNewPassword, setConfirmNewPassword] = useState<string>('');
@@ -36,25 +44,42 @@ export const PasswordForm: React.FC<PasswordFormProps> = ({ readOnly }) => {
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setHasSubmitted(true);
-    if (!passwordValid || !currentPassword) {
+    if (!passwordValid || (!needsInitialPassword && !currentPassword)) {
       showToast('لطفاً همه فیلدها را به درستی تکمیل کنید.', 'error');
       return;
     }
     setSubmitting(true);
     try {
-      const payload: ChangePasswordPayload = {
-        current_password: currentPassword,
-        new_password: newPassword,
-        confirm_new_password: confirmNewPassword,
-      };
-      const res = await changePassword(payload);
-      showToast(res.message || 'کلمه عبور شما با موفقیت تغییر کرد.', 'success');
+      if (needsInitialPassword) {
+        const payload: SetPasswordPayload = {
+          new_password: newPassword,
+          confirm_new_password: confirmNewPassword,
+        };
+        const res = await setPassword(payload);
+        showToast(res.message || 'کلمه عبور شما با موفقیت تنظیم شد.', 'success');
+        onPasswordSet?.();
+      } else {
+        const payload: ChangePasswordPayload = {
+          current_password: currentPassword,
+          new_password: newPassword,
+          confirm_new_password: confirmNewPassword,
+        };
+        const res = await changePassword(payload);
+        showToast(res.message || 'کلمه عبور شما با موفقیت تغییر کرد.', 'success');
+      }
       setCurrentPassword('');
       setNewPassword('');
       setConfirmNewPassword('');
       setHasSubmitted(false);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'خطا در تغییر کلمه عبور', 'error');
+      showToast(
+        err instanceof Error
+          ? err.message
+          : needsInitialPassword
+            ? 'خطا در تنظیم کلمه عبور'
+            : 'خطا در تغییر کلمه عبور',
+        'error'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -67,8 +92,14 @@ export const PasswordForm: React.FC<PasswordFormProps> = ({ readOnly }) => {
           <KeyRound className="w-5 h-5" />
         </div>
         <div>
-          <h3 className="font-extrabold text-slate-900 dark:text-white text-base">تغییر کلمه عبور</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">برای حفظ امنیت حساب، کلمه عبور جدیدی انتخاب کنید.</p>
+          <h3 className="font-extrabold text-slate-900 dark:text-white text-base">
+            {needsInitialPassword ? 'تنظیم کلمه عبور' : 'تغییر کلمه عبور'}
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            {needsInitialPassword
+              ? 'برای امکان ورود با کلمه عبور، یک کلمه عبور برای حساب خود انتخاب کنید.'
+              : 'برای حفظ امنیت حساب، کلمه عبور جدیدی انتخاب کنید.'}
+          </p>
         </div>
       </div>
 
@@ -78,27 +109,29 @@ export const PasswordForm: React.FC<PasswordFormProps> = ({ readOnly }) => {
         </p>
       ) : (
         <form onSubmit={handleChangePassword} className="mt-5 space-y-4">
-          <div>
-            <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">کلمه عبور فعلی</label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
-              <input
-                type={showCurrent ? 'text' : 'password'}
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full ps-9 pe-10 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                autoComplete="current-password"
-              />
-              <button
-                type="button"
-                onClick={() => setShowCurrent((v) => !v)}
-                className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                aria-label={showCurrent ? 'پنهان کردن کلمه عبور' : 'نمایش کلمه عبور'}
-              >
-                {showCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
+          {!needsInitialPassword && (
+            <div>
+              <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">کلمه عبور فعلی</label>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type={showCurrent ? 'text' : 'password'}
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  className="w-full ps-9 pe-10 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowCurrent((v) => !v)}
+                  className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  aria-label={showCurrent ? 'پنهان کردن کلمه عبور' : 'نمایش کلمه عبور'}
+                >
+                  {showCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           <div>
             <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">کلمه عبور جدید</label>
@@ -154,7 +187,7 @@ export const PasswordForm: React.FC<PasswordFormProps> = ({ readOnly }) => {
             className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
-            تغییر کلمه عبور
+            {needsInitialPassword ? 'تنظیم کلمه عبور' : 'تغییر کلمه عبور'}
           </button>
         </form>
       )}
