@@ -96,16 +96,15 @@ describe('[page] Public Pages', () => {
     );
 
     const question = 'ثبت فروش چقدر وقت می‌گیره؟';
-    const summary = screen.getByText(question).closest('summary') as HTMLElement;
-    const details = summary.closest('details') as HTMLDetailsElement;
+    const faqButton = screen.getByRole('button', { name: question });
 
-    expect(details.open).toBe(false);
+    expect(faqButton).toHaveAttribute('aria-expanded', 'false');
 
-    fireEvent.click(summary);
-    expect(details.open).toBe(true);
+    fireEvent.click(faqButton);
+    expect(faqButton).toHaveAttribute('aria-expanded', 'true');
 
-    fireEvent.click(summary);
-    expect(details.open).toBe(false);
+    fireEvent.click(faqButton);
+    expect(faqButton).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('scrolls to the features section when landing with a #features hash', async () => {

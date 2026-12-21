@@ -17,8 +17,12 @@ export const CampaignRoiMockCard: React.FC = () => {
   return (
     <div
       id="campaign-preview"
-      className="relative w-full max-w-md mx-auto lg:max-w-none scroll-mt-24 rounded-3xl bg-white border border-slate-200/90 shadow-xl shadow-slate-900/5 p-4 sm:p-6 text-right"
+      className="relative w-full max-w-md mx-auto lg:max-w-none scroll-mt-24 group"
     >
+      {/* Ambient backdrop glow */}
+      <div className="absolute -inset-2 sm:-inset-3 bg-gradient-to-tr from-brand-500/15 via-indigo-500/10 to-emerald-500/15 rounded-[2rem] blur-2xl opacity-80 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+
+      <div className="relative rounded-3xl bg-white/95 backdrop-blur-sm border-2 border-slate-200/90 hover:border-brand-300 ring-4 ring-brand-50/60 shadow-2xl shadow-slate-900/10 p-4 sm:p-6 text-right transition-all duration-300 hover:shadow-brand-500/15">
       {/* Subtle accent top line */}
       <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-slate-100">
         <div className="min-w-0">
@@ -33,8 +37,8 @@ export const CampaignRoiMockCard: React.FC = () => {
             استوری بلاگر - کمپین پاییزی
           </h2>
         </div>
-        <div className="shrink-0 rounded-2xl bg-brand-50 border border-brand-200/80 px-2.5 py-1.5 text-center">
-          <span className="block text-[10px] font-semibold text-brand-700">ROAS</span>
+        <div className="shrink-0 rounded-2xl bg-gradient-to-br from-brand-50 to-emerald-50 border border-brand-200/90 px-3 py-1.5 text-center shadow-xs transition-transform duration-200 group-hover:scale-105">
+          <span className="block text-[10px] font-semibold text-brand-700">نرخ بازگشت هزینه</span>
           <span className="block text-base sm:text-lg font-black text-brand-700 leading-tight">
             {toPersianDigits(SAMPLE_ROAS)}×
           </span>
@@ -114,17 +118,18 @@ export const CampaignRoiMockCard: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 rounded-2xl border border-slate-200/70 bg-white p-2.5 sm:p-3">
+        <div className="flex items-center gap-2.5 rounded-2xl border border-slate-200/70 bg-white p-2.5 sm:p-3 transition-all duration-200 hover:border-brand-300 hover:shadow-xs">
           <div className="w-8 h-8 rounded-xl bg-brand-50 border border-brand-200/70 text-brand-600 flex items-center justify-center shrink-0">
             <Target className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <span className="block text-[10px] sm:text-[11px] text-slate-500">CAC (هر مشتری)</span>
+            <span className="block text-[10px] sm:text-[11px] text-slate-500">هزینه جذب هر مشتری</span>
             <strong className="block text-xs sm:text-sm font-black text-slate-900">
               {formatTomaan(SAMPLE_CAC)}
             </strong>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

@@ -63,7 +63,7 @@ export const LandingPricingSection: React.FC = () => {
           ۱۴ روز تست رایگان کامل، بعد انتخاب پلن
         </h2>
         <p className="text-sm sm:text-base text-slate-600 max-w-xl mx-auto leading-relaxed">
-          بدون نیاز به کارت بانکی شروع کن؛ بعد از دوره تست، هر پلنی که به اندازه فروشت می‌خوره رو انتخاب کن.
+          بدون تاخیر شروع کن؛ بعد از دوره تست، هر پلنی که به اندازه فروشت می‌خوره رو انتخاب کن.
         </p>
 
         {plansConfig.free_pro_mode && (
@@ -128,13 +128,16 @@ export const LandingPricingSection: React.FC = () => {
           return (
             <div
               key={plan.key}
-              className={`rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-shadow ${
+              className={`relative overflow-hidden rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 ${
                 isPro
-                  ? 'bg-slate-900 text-white border border-slate-800 shadow-xl shadow-slate-900/15'
-                  : 'bg-white text-slate-900 border border-slate-200 shadow-sm'
+                  ? 'bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border border-indigo-900/80 shadow-2xl shadow-indigo-950/20'
+                  : 'bg-white text-slate-900 border border-slate-200 shadow-sm hover:shadow-lg hover:border-brand-200'
               }`}
             >
-              <div>
+              {isPro && (
+                <div className="absolute -top-12 -left-12 w-40 h-40 rounded-full bg-brand-500/20 blur-3xl pointer-events-none" />
+              )}
+              <div className="relative z-10">
                 <div className="flex items-center justify-between gap-2 mb-4">
                   <h3 className="text-xl font-black">
                     {plan.name_fa || planLabel(plan.key)}
@@ -218,13 +221,13 @@ export const LandingPricingSection: React.FC = () => {
 
               <Link
                 to="/login?mode=register"
-                className={`w-full py-3 px-5 rounded-2xl font-bold text-sm text-center transition-all flex items-center justify-center gap-2 ${
+                className={`relative z-10 w-full py-3.5 px-5 rounded-2xl font-bold text-sm text-center transition-all flex items-center justify-center gap-2 ${
                   isPro
-                    ? 'bg-brand-500 hover:bg-brand-400 text-slate-950 shadow-lg shadow-brand-500/20'
-                    : 'bg-slate-900 hover:bg-slate-800 text-white'
+                    ? 'bg-gradient-to-r from-brand-500 to-emerald-400 hover:from-brand-400 hover:to-emerald-300 text-slate-950 shadow-lg shadow-brand-500/25'
+                    : 'bg-slate-900 hover:bg-slate-800 text-white shadow-md shadow-slate-900/10'
                 }`}
               >
-                <span>شروع رایگان ۱۴ روزه</span>
+                <span>شروع رایگان با ۱۴ روز پرو هدیه</span>
                 <ArrowLeft className="w-4 h-4" />
               </Link>
             </div>
@@ -248,7 +251,7 @@ export const LandingPricingSection: React.FC = () => {
           to="/plans"
           className="font-semibold text-brand-700 hover:text-brand-800 underline underline-offset-4"
         >
-          مشاهده طرح‌ها
+          مشاهده جزئیات کامل طرح‌ها
         </Link>
       </div>
     </section>
