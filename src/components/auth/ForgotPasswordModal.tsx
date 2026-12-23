@@ -83,19 +83,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({ open, 
     }
     setSubmitting(true);
     try {
-      const res = await sendOtpApi({ phone: normalizedPhone, turnstile_token: turnstileToken });
-      if (res.is_deleted) {
-        const msg = 'این حساب کاربری حذف شده است. برای بازیابی با پشتیبانی تماس بگیرید.';
-        setErrorMessage(msg);
-        showToast(msg, 'error');
-        return;
-      }
-      if (!res.registered) {
-        const msg = 'این شماره ثبت‌نام نشده است. لطفاً ابتدا حساب بسازید.';
-        setErrorMessage(msg);
-        showToast(msg, 'error');
-        return;
-      }
+      await sendOtpApi({ phone: normalizedPhone, turnstile_token: turnstileToken });
       showToast('کد تأیید با موفقیت ارسال شد.', 'success');
       setStep('verify');
       setOtpResendTriggered(true);

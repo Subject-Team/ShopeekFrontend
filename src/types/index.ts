@@ -58,8 +58,6 @@ export interface OtpSendPayload {
 export interface OtpSendResponse {
   sent: boolean;
   message_id?: number | null;
-  registered: boolean;
-  is_deleted?: boolean;
 }
 
 export interface OtpVerifyPayload {

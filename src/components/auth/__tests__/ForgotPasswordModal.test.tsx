@@ -51,7 +51,7 @@ describe('[component] ForgotPasswordModal', () => {
   });
 
   it('sends the OTP and advances to the verify step', async () => {
-    mockedSendOtp.mockResolvedValue({ sent: true, registered: true });
+    mockedSendOtp.mockResolvedValue({ sent: true });
     renderModal();
 
     await fillPhoneAndSend();
@@ -67,21 +67,8 @@ describe('[component] ForgotPasswordModal', () => {
     expect(screen.getByLabelText('تکرار کلمه عبور جدید')).toBeInTheDocument();
   });
 
-  it('shows an error when the phone is not registered', async () => {
-    mockedSendOtp.mockResolvedValue({ sent: false, registered: false });
-    renderModal();
-
-    fireEvent.change(screen.getByTestId('otp-phone'), { target: { value: '09123456789' } });
-    fireEvent.click(screen.getByTestId('forgot-send-btn'));
-
-    await waitFor(() =>
-      expect(screen.getByTestId('forgot-error')).toHaveTextContent('این شماره ثبت‌نام نشده است')
-    );
-    expect(screen.queryByTestId('otp-code')).not.toBeInTheDocument();
-  });
-
   it('surfaces backend error messages verbatim on confirm failure', async () => {
-    mockedSendOtp.mockResolvedValue({ sent: true, registered: true });
+    mockedSendOtp.mockResolvedValue({ sent: true });
     mockedConfirmReset.mockRejectedValue(new Error('کد وارد شده نامعتبر است.'));
     renderModal();
     await fillPhoneAndSend();
@@ -101,7 +88,7 @@ describe('[component] ForgotPasswordModal', () => {
   });
 
   it('completes the reset and shows the other-sessions notice', async () => {
-    mockedSendOtp.mockResolvedValue({ sent: true, registered: true });
+    mockedSendOtp.mockResolvedValue({ sent: true });
     mockedConfirmReset.mockResolvedValue({ message: 'ok', other_sessions_count: 3 });
     renderModal();
     await fillPhoneAndSend();
@@ -127,7 +114,7 @@ describe('[component] ForgotPasswordModal', () => {
   });
 
   it('skips the other-sessions notice when the count is zero', async () => {
-    mockedSendOtp.mockResolvedValue({ sent: true, registered: true });
+    mockedSendOtp.mockResolvedValue({ sent: true });
     mockedConfirmReset.mockResolvedValue({ message: 'ok', other_sessions_count: 0 });
     renderModal();
     await fillPhoneAndSend();

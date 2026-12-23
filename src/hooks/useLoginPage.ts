@@ -239,19 +239,7 @@ export const useLoginPage = (): LoginPageForm => {
     }
     setSubmitting(true);
     try {
-      const res = await sendOtp(cleanPhone, turnstileToken);
-      if (res.is_deleted) {
-        setIsPreviousAccountDeleted(true);
-        setErrorMessage('این حساب کاربری حذف شده است. برای بازیابی با پشتیبانی تماس بگیرید یا می‌توانید یک حساب کاربری کاملاً جدید با این شماره ایجاد کنید.');
-        showToast('این حساب کاربری حذف شده است.', 'error');
-        return;
-      }
-      if (!res.registered) {
-        setMode('register');
-        setRegisterStep('phone');
-        showToast('این شماره ثبت‌نام نشده است. لطفاً ابتدا حساب بسازید.', 'info');
-        return;
-      }
+      await sendOtp(cleanPhone, turnstileToken);
       showToast('کد تأیید با موفقیت ارسال شد.', 'success');
       setLoginOtpStep('verify');
       setOtpResendTriggered(true);
@@ -335,17 +323,7 @@ export const useLoginPage = (): LoginPageForm => {
     }
     setSubmitting(true);
     try {
-      const res = await sendOtp(cleanPhone, turnstileToken);
-      if (res.is_deleted) {
-        setIsPreviousAccountDeleted(true);
-      }
-      if (res.registered) {
-        setMode('login');
-        setPhone(cleanPhone);
-        setLoginMethod('phone-otp');
-        showToast('این شماره قبلاً ثبت‌نام شده است. لطفاً وارد شوید.', 'info');
-        return;
-      }
+      await sendOtp(cleanPhone, turnstileToken);
       showToast('کد تأیید با موفقیت ارسال شد.', 'success');
       setRegisterStep('verify');
       setOtpResendTriggered(true);

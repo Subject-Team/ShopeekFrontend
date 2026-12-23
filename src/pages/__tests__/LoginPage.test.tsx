@@ -96,7 +96,7 @@ describe('[page] LoginPage Comprehensive Tests', () => {
   });
 
   it('walking the phone OTP register flow reaches streamlined details step without email or password', async () => {
-    (api.sendOtpApi as any).mockResolvedValue({ sent: true, message_id: 1, registered: false });
+    (api.sendOtpApi as any).mockResolvedValue({ sent: true, message_id: 1 });
     (api.verifyOtpApi as any).mockResolvedValue({
       phone: '09123456789',
       verified: true,
@@ -227,7 +227,7 @@ describe('[page] LoginPage Comprehensive Tests', () => {
   });
 
   it('supports browser password suggestion and autofill with standard HTML attributes', async () => {
-    (api.sendOtpApi as any).mockResolvedValue({ sent: true, message_id: 1, registered: false });
+    (api.sendOtpApi as any).mockResolvedValue({ sent: true, message_id: 1 });
     (api.verifyOtpApi as any).mockResolvedValue({
       phone: '09123456789',
       verified: true,
@@ -278,7 +278,7 @@ describe('[page] LoginPage Comprehensive Tests', () => {
   });
 
   it('sends an OTP and presents the code input for a registered phone during phone-otp login', async () => {
-    (api.sendOtpApi as any).mockResolvedValue({ sent: true, message_id: 42, registered: true });
+    (api.sendOtpApi as any).mockResolvedValue({ sent: true, message_id: 42 });
 
     renderLogin();
 
@@ -295,7 +295,7 @@ describe('[page] LoginPage Comprehensive Tests', () => {
   });
 
   it('falls back to password entry when no session is issued on OTP verify', async () => {
-    (api.sendOtpApi as any).mockResolvedValue({ sent: true, message_id: 42, registered: true });
+    (api.sendOtpApi as any).mockResolvedValue({ sent: true, message_id: 42 });
     (api.verifyOtpApi as any).mockResolvedValue({
       phone: '09123456789',
       verified: true,
@@ -326,7 +326,7 @@ describe('[page] LoginPage Comprehensive Tests', () => {
   });
 
   it('logs in passwordlessly and redirects to the dashboard when the OTP verify returns a session', async () => {
-    (api.sendOtpApi as any).mockResolvedValue({ sent: true, message_id: 42, registered: true });
+    (api.sendOtpApi as any).mockResolvedValue({ sent: true, message_id: 42 });
     (api.fetchMeApi as any).mockResolvedValue({
       id: 'u-otp-login',
       email: 'otp@shopeek.ir',
@@ -376,7 +376,7 @@ describe('[page] LoginPage Comprehensive Tests', () => {
   });
 
   it('switches an unregistered phone from login to register mode', async () => {
-    (api.sendOtpApi as any).mockResolvedValue({ sent: true, message_id: 42, registered: false });
+    (api.sendOtpApi as any).mockResolvedValue({ sent: true, message_id: 42 });
 
     renderLogin();
 
@@ -390,7 +390,7 @@ describe('[page] LoginPage Comprehensive Tests', () => {
   });
 
   it('performs full phone OTP registration and redirects to the dashboard', async () => {
-    (api.sendOtpApi as any).mockResolvedValue({ sent: true, message_id: 1, registered: false });
+    (api.sendOtpApi as any).mockResolvedValue({ sent: true, message_id: 1 });
     (api.verifyOtpApi as any).mockResolvedValue({
       phone: '09123456789',
       verified: true,
@@ -554,8 +554,6 @@ describe('[page] LoginPage Comprehensive Tests', () => {
     (api.sendOtpApi as any).mockResolvedValue({
       sent: true,
       message_id: 1,
-      registered: false,
-      is_deleted: true,
     });
     (api.verifyOtpApi as any).mockResolvedValue({
       phone: '09123456789',

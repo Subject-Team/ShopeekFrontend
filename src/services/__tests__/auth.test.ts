@@ -99,7 +99,7 @@ describe('[service] auth API', () => {
   });
 
   it('sendOtpApi returns the send response', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(okJson({ sent: true, registered: false }));
+    const fetchMock = vi.fn().mockResolvedValue(okJson({ sent: true }));
     window.fetch = fetchMock;
 
     const res = await sendOtpApi({ phone: '09123456789' });

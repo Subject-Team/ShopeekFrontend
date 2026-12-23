@@ -216,40 +216,8 @@ describe('[component] useLoginPage', () => {
     expect(screen.getByText('لطفاً اعتبارسنجی امنیتی را تکمیل نمایید.')).toBeInTheDocument();
   });
 
-  it('handleLoginOtpSend flags deleted account', async () => {
-    (api.sendOtpApi as any).mockResolvedValue({ sent: true, registered: false, is_deleted: true });
-    const { result } = await renderHook();
-
-    act(() => {
-      result.current.setPhone('09123456789');
-      result.current.setTurnstileToken('mock-turnstile-token');
-    });
-    await act(async () => {
-      await result.current.handleLoginOtpSend();
-    });
-
-    expect(result.current.isPreviousAccountDeleted).toBe(true);
-    expect(result.current.errorMessage).toContain('حذف شده است');
-  });
-
-  it('handleLoginOtpSend switches to register for unregistered phone', async () => {
-    (api.sendOtpApi as any).mockResolvedValue({ sent: true, registered: false });
-    const { result } = await renderHook();
-
-    act(() => {
-      result.current.setPhone('09123456789');
-      result.current.setTurnstileToken('mock-turnstile-token');
-    });
-    await act(async () => {
-      await result.current.handleLoginOtpSend();
-    });
-
-    expect(result.current.mode).toBe('register');
-    expect(result.current.registerStep).toBe('phone');
-  });
-
-  it('handleLoginOtpSend advances to verify step for registered phone', async () => {
-    (api.sendOtpApi as any).mockResolvedValue({ sent: true, registered: true });
+  it('handleLoginOtpSend always advances to verify step without leaking account status', async () => {
+    (api.sendOtpApi as any).mockResolvedValue({ sent: true });
     const { result } = await renderHook();
 
     act(() => {
@@ -263,7 +231,9 @@ describe('[component] useLoginPage', () => {
     expect(api.sendOtpApi).toHaveBeenCalledWith(
       expect.objectContaining({ phone: '09123456789', turnstile_token: 'mock-turnstile-token' })
     );
+    expect(result.current.mode).toBe('login');
     expect(result.current.loginOtpStep).toBe('verify');
+    expect(result.current.isPreviousAccountDeleted).toBe(false);
     expect(result.current.otpResendTriggered).toBe(true);
   });
 
@@ -368,10 +338,13 @@ describe('[component] useLoginPage', () => {
     expect(screen.getByText('لطفاً اعتبارسنجی امنیتی را تکمیل نمایید.')).toBeInTheDocument();
   });
 
-  it('handleRegisterOtpSend flags deleted account', async () => {
-    (api.sendOtpApi as any).mockResolvedValue({ sent: true, registered: false, is_deleted: true });
+  it('handleRegisterOtpSend stays in register mode and advances to verify step', async () => {
+    (api.sendOtpApi as any).mockResolvedValue({ sent: true });
     const { result } = await renderHook();
 
+    act(() => {
+      result.current.setMode('register');
+    });
     act(() => {
       result.current.setPhone('09123456789');
       result.current.setTurnstileToken('mock-turnstile-token');
@@ -380,38 +353,9 @@ describe('[component] useLoginPage', () => {
       await result.current.handleRegisterOtpSend();
     });
 
-    expect(result.current.isPreviousAccountDeleted).toBe(true);
-  });
-
-  it('handleRegisterOtpSend switches to login for already-registered phone', async () => {
-    (api.sendOtpApi as any).mockResolvedValue({ sent: true, registered: true });
-    const { result } = await renderHook();
-
-    act(() => {
-      result.current.setPhone('09123456789');
-      result.current.setTurnstileToken('mock-turnstile-token');
-    });
-    await act(async () => {
-      await result.current.handleRegisterOtpSend();
-    });
-
-    expect(result.current.mode).toBe('login');
-    expect(result.current.loginMethod).toBe('phone-otp');
-  });
-
-  it('handleRegisterOtpSend advances to verify step', async () => {
-    (api.sendOtpApi as any).mockResolvedValue({ sent: true, registered: false });
-    const { result } = await renderHook();
-
-    act(() => {
-      result.current.setPhone('09123456789');
-      result.current.setTurnstileToken('mock-turnstile-token');
-    });
-    await act(async () => {
-      await result.current.handleRegisterOtpSend();
-    });
-
+    expect(result.current.mode).toBe('register');
     expect(result.current.registerStep).toBe('verify');
+    expect(result.current.isPreviousAccountDeleted).toBe(false);
     expect(result.current.otpResendTriggered).toBe(true);
   });
 
